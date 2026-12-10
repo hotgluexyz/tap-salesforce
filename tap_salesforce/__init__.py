@@ -899,6 +899,21 @@ class SalesforceTap(Tap):
     def discover_streams(self):
         return []
 
+    def get_request_context(self) -> dict:
+        """Expose the org REST base URL and OAuth bearer slot for the proxy."""
+        config = dict(self.config)
+        instance = (config.get("instance_url") or "").rstrip("/")
+        if not instance:
+            raise ValueError("instance_url is required for request context")
+        version = str(config.get("api_version") or "61.0").lstrip("v")
+        return {
+            "base_url": f"{instance}/services/data/v{version}",
+            "default_headers": {"Accept": "application/json"},
+            "auth_headers": {},
+            "auth_params": {},
+            "oauth_token_header": {"name": "Authorization", "prefix": "Bearer "},
+        }
+
     def run_discovery(self):
         sf = None
         try:

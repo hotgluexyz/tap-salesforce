@@ -791,6 +791,14 @@ class SalesforceTap(Tap):
         val = config.get("is_sandbox")
         return val is True or (isinstance(val, str) and val.lower() == "true")
 
+    @staticmethod
+    def get_request_context() -> dict:
+        """Return the org origin template, leaving the API version in the request path."""
+        return {
+            "base_url": "{config.instance_url}",
+            "headers": {"Authorization": "Bearer {auth.access_token}"},
+        }
+
     @classmethod
     def access_token_support(cls, connector=None):
         """Return authenticator class and auth endpoint for token refresh."""
